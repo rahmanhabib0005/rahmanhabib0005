@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rahmanhabib0005.github.io/rahmanhabib0005/sitemap.xml

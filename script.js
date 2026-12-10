@@ -1,110 +1,123 @@
-const initPortfolio = ($) => {
-  const $window = $(window);
-  const $body = $("body");
-  const $loader = $(".loader-wrapper");
-  const $topBtn = $(".top-btn");
-  const $themeToggle = $(".theme-switch");
-  const $typingText = $(".typing-text");
-  const $menuToggle = $(".menu-toggle");
-  const $menuPanel = $(".menu-panel");
-  const $sections = $("[data-section]");
-  const $navActions = $("[data-scroll-target]");
+(() => {
+  const body = document.body;
+  const menuToggle = document.querySelector(".menu-toggle");
+  const menuPanel = document.querySelector(".menu-panel");
+  const topButton = document.querySelector(".top-btn");
+  const themeToggle = document.querySelector(".theme-switch");
+  const sections = [...document.querySelectorAll("[data-section]")];
+  const navActions = [...document.querySelectorAll("[data-scroll-target]")];
+  const typingText = document.querySelector(".typing-text");
+  const contactForm = document.querySelector("#contact-form");
   const words = ["PHP Developer", "Laravel Developer", "CodeIgniter Developer", "Backend Engineer", "API Developer"];
   let wordIndex = 0;
-  let ticking = false;
-  let topVisible = false;
+  let scrollQueued = false;
 
   const setThemeIcon = () => {
-    const icon = $body.hasClass("light-mode") ? "bi-sun-fill" : "bi-moon-stars-fill";
-    $themeToggle.html(`<i class="bi ${icon}" aria-hidden="true"></i>`);
-  };
-
-  const setActiveNav = () => {
-    const scrollTop = $window.scrollTop();
-    let current = "home";
-
-    $sections.each(function () {
-      if (scrollTop >= $(this).offset().top - 220) {
-        current = $(this).data("section");
-      }
-    });
-
-    $navActions.each(function () {
-      const $action = $(this);
-      $action.toggleClass("active", $action.attr("data-scroll-target") === current);
-    });
+    const icon = body.classList.contains("light-mode") ? "bi-sun-fill" : "bi-moon-stars-fill";
+    themeToggle.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i>`;
   };
 
   const updateScrollState = () => {
-    const shouldShowTop = $window.scrollTop() > 300;
-
-    if (shouldShowTop !== topVisible) {
-      topVisible = shouldShowTop;
-      $topBtn.toggle(shouldShowTop);
+    topButton.classList.toggle("is-visible", window.scrollY > 300);
+    let current = "home";
+    for (const section of sections) {
+      if (window.scrollY >= section.offsetTop - 220) current = section.dataset.section;
     }
-
-    setActiveNav();
-    ticking = false;
+    for (const action of navActions) {
+      action.classList.toggle("active", action.dataset.scrollTarget === current);
+    }
+    scrollQueued = false;
   };
 
-  const requestScrollUpdate = () => {
-    if (!ticking) {
+  window.addEventListener("scroll", () => {
+    if (!scrollQueued) {
       window.requestAnimationFrame(updateScrollState);
-      ticking = true;
+      scrollQueued = true;
     }
-  };
+  }, { passive: true });
 
-  $window.on("load", () => {
-    $loader.fadeOut(160);
+  navActions.forEach((action) => action.addEventListener("click", () => {
+    const section = document.querySelector(`[data-section="${action.dataset.scrollTarget}"]`);
+    section?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    menuPanel.classList.remove("show");
+    menuToggle.setAttribute("aria-expanded", "false");
+  }));
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = !menuPanel.classList.contains("show");
+    menuPanel.classList.toggle("show", isOpen);
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
   });
 
-  if ($typingText.length) {
-    window.setInterval(() => {
-      $typingText.text(words[wordIndex]);
-      wordIndex = (wordIndex + 1) % words.length;
-    }, 2000);
-  }
+  topButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 
-  $topBtn.hide().on("click", () => {
-    $("html, body").stop(true).scrollTop(0);
-  });
-
-  $navActions.on("click", function () {
-    const target = $(this).attr("data-scroll-target");
-    const $section = $(`[data-section="${target}"]`);
-
-    if (!$section.length) return;
-
-    $("html, body").stop(true).scrollTop($section.offset().top);
-    $menuPanel.removeClass("show");
-    $menuToggle.attr("aria-expanded", "false");
-    updateScrollState();
-  });
-
-  $menuToggle.on("click", () => {
-    const isOpen = !$menuPanel.hasClass("show");
-    $menuPanel.toggleClass("show", isOpen);
-    $menuToggle.attr("aria-expanded", String(isOpen));
-  });
-
-  if (localStorage.getItem("theme") === "light") {
-    $body.addClass("light-mode");
-  }
-
+  try {
+    if (localStorage.getItem("theme") === "light") body.classList.add("light-mode");
+  } catch {}
   setThemeIcon();
-
-  $themeToggle.on("click", () => {
-    $body.toggleClass("light-mode");
-    localStorage.setItem("theme", $body.hasClass("light-mode") ? "light" : "dark");
+  themeToggle.addEventListener("click", () => {
+    body.classList.toggle("light-mode");
+    try { localStorage.setItem("theme", body.classList.contains("light-mode") ? "light" : "dark"); } catch {}
     setThemeIcon();
   });
 
-  $window.on("scroll", requestScrollUpdate);
-  updateScrollState();
-};
+  contactForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = contactForm.querySelector(".form-status");
+    const submitButton = contactForm.querySelector('[type="submit"]');
+    const originalLabel = submitButton.innerHTML;
+    const formData = new FormData(contactForm);
+    const payload = Object.fromEntries(formData.entries());
+    status.textContent = "Sending your message…";
+    status.classList.remove("is-error");
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending…";
 
-if (window.jQuery) {
-  initPortfolio(window.jQuery);
-} else {
-  window.addEventListener("cdnAssetsReady", () => initPortfolio(window.jQuery), { once: true });
-}
+    try {
+      payload._replyto = payload.email;
+      const response = await fetch(contactForm.dataset.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok || result.success === "false" || result.success === false) {
+        throw new Error(result.message || "Your message could not be sent. Please try again or email me directly.");
+      }
+      status.textContent = result.message || "Thanks! Your message has been sent.";
+      contactForm.reset();
+    } catch (error) {
+      status.textContent = error instanceof TypeError || error instanceof SyntaxError
+        ? "The message service could not be reached. Please email rahmanhabib0005@gmail.com."
+        : error.message;
+      status.classList.add("is-error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.innerHTML = originalLabel;
+    }
+  });
+
+  if (typingText) window.setInterval(() => {
+    typingText.textContent = words[wordIndex];
+    wordIndex = (wordIndex + 1) % words.length;
+  }, 2400);
+
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealItems = document.querySelectorAll(".section-title, .terminal-card, .stat-card, .skill-badge, .project-card, .contact-card");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    revealItems.forEach((item, index) => {
+      item.classList.add("reveal-item");
+      item.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 70}ms`);
+      observer.observe(item);
+    });
+  }
+
+  updateScrollState();
+})();

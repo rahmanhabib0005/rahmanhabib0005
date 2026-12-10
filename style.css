@@ -46,7 +46,7 @@
 body {
     background: var(--bg-color);
     color: var(--text-color);
-    font-family: 'Fira Code', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
     overflow-x: hidden;
     transition: background-color .2s ease, color .2s ease;
 }
@@ -785,9 +785,20 @@ html {
     color: black;
     font-size: 22px;
     cursor: pointer;
-    display: none;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    box-shadow: 0 8px 28px rgba(0, 255, 174, .22);
     z-index: 9999;
-    transition: transform .2s ease, background-color .2s ease;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
+
+.top-btn.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 /* Loader */
@@ -912,6 +923,48 @@ html {
 
 .theme-switch:hover {
     transform: translate3d(0, -3px, 0);
+}
+
+/* Motion starts after first paint and uses transform/opacity for smooth rendering. */
+.hero .col-lg-4,
+.hero .personal-card,
+.hero .code-box {
+    animation: hero-arrive .65s both cubic-bezier(.2, .75, .25, 1);
+}
+
+.hero .personal-card { animation-delay: 100ms; }
+.hero .code-box { animation-delay: 180ms; }
+
+.reveal-item {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .45s ease var(--reveal-delay, 0ms), transform .45s ease var(--reveal-delay, 0ms);
+}
+
+.reveal-item.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.project-image i { transition: transform .3s ease; }
+.project-card:hover .project-image i { transform: scale(1.12) rotate(-5deg); }
+
+.form-trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.form-status { color: var(--primary-color); }
+.form-status.is-error { color: #ff8585; }
+.send-btn:disabled { opacity: .7; cursor: wait; }
+
+@keyframes hero-arrive {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

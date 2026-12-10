@@ -16,13 +16,19 @@ Building scalable ERP systems, FinTech platforms, and enterprise applications.
 
 </div>
 
+## Contact form
+
+The portfolio is hosted on GitHub Pages, so the contact form uses FormSubmit as its external form service. Messages are delivered to `rahmanhabib0005@gmail.com`, with the sender's email set as Reply-To so you can answer directly from your email. FormSubmit keeps a submissions archive for 30 days; see its [documentation](https://formsubmit.co/documentation).
+
+On the first submission, FormSubmit sends an activation email to the recipient address. Confirm it to start receiving messages. The site itself stays static and continues to run on GitHub Pages.
+
 ---
 
 # 💫 About Me
 
 * 💼 Software Developer at **Neways International Limited**
 * 🚀 Nearly **3 years of experience**
-* 🔭 Working on **ERP, FinTech & IoT Solutions**
+* 🔭 Working on **ERP, FinTech & IoT Api Solutions**
 * 🌱 Learning **Cloud Architecture & DevOps**
 * ⚡ Passionate about scalable and secure applications
 

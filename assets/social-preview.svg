@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#09090b"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#09090b" stop-opacity="1"/>
+      <stop offset=".42" stop-color="#09090b" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#09090b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#00ffae"/>
+      <stop offset="1" stop-color="#8b7cff"/>
+    </linearGradient>
+    <clipPath id="portrait"><rect x="760" y="0" width="440" height="630"/></clipPath>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <image href="personal.jpg" x="760" y="0" width="440" height="630" preserveAspectRatio="xMidYMid slice" clip-path="url(#portrait)"/>
+  <rect x="650" width="250" height="630" fill="url(#fade)"/>
+  <circle cx="115" cy="105" r="55" fill="#00ffae" opacity=".08"/>
+  <rect x="76" y="78" width="7" height="474" rx="3.5" fill="url(#accent)"/>
+  <text x="112" y="125" fill="#00ffae" font-family="Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="4">SOFTWARE ENGINEER</text>
+  <text x="108" y="230" fill="#fafafa" font-family="Arial, sans-serif" font-size="58" font-weight="700">Md. Habibur</text>
+  <text x="108" y="300" fill="#fafafa" font-family="Arial, sans-serif" font-size="58" font-weight="700">Rahman</text>
+  <text x="112" y="365" fill="#a1a1aa" font-family="Arial, sans-serif" font-size="25">PHP · Laravel · ERP · FinTech</text>
+  <rect x="112" y="420" width="380" height="2" fill="#ffffff" opacity=".15"/>
+  <text x="112" y="468" fill="#00ffae" font-family="Arial, sans-serif" font-size="20" font-weight="600">Building enterprise web solutions</text>
+  <text x="112" y="520" fill="#a1a1aa" font-family="Arial, sans-serif" font-size="19">rahmanhabib0005.github.io</text>
+</svg>
